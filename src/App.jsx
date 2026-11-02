@@ -15,6 +15,7 @@ import TypeGuideView from './views/TypeGuideView';
 import AccountModal from './components/AccountModal/AccountModal';
 import TenderView from './views/TenderView';
 import ReportNew from './views/ReportNew';
+import AddressBook from './views/AddressBook';
 
 function UserSelectScreen() {
   const { login, teamMembers } = useAccount();
@@ -192,6 +193,7 @@ function AppContent() {
       case 'tenders': return <TenderView />;
       case 'competitors': return <CompetitorView />;
       case 'reportNew': return <ReportNew />;
+      case 'addressBook': return <AddressBook />;
       case 'myTasks': return <MyTasks />;
       case 'teamCommon': return <TeamCommon />;
       case 'typeguide': return <TypeGuideView />;
