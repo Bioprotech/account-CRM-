@@ -1,5 +1,13 @@
 export const CHANGELOG = [
   {
+    version: 'v3.55',
+    date: '2026-11-30',
+    title: '🤝 계약 전환 고객 현황',
+    items: [
+      '🤝 **[계약전환 현황] 신규 메뉴 추가 (관리자 전용)** — 올해 계약서(contract_start) 보유 또는 연간 FCST 등록 고객을 자동 집계. 전환유형별 필터(계약서/FCST/둘다), 담당자 필터, 컬럼 정렬. YTD 실적·달성률·연간FCST 비교. Excel 다운로드. 행 클릭 → GAP 분석 탭 열림.',
+    ],
+  },
+  {
     version: 'v3.54',
     date: '2026-11-02',
     title: '📒 고객 주소록',

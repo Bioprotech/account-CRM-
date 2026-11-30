@@ -16,6 +16,7 @@ import AccountModal from './components/AccountModal/AccountModal';
 import TenderView from './views/TenderView';
 import ReportNew from './views/ReportNew';
 import AddressBook from './views/AddressBook';
+import ContractConversion from './views/ContractConversion';
 
 function UserSelectScreen() {
   const { login, teamMembers } = useAccount();
@@ -194,6 +195,7 @@ function AppContent() {
       case 'competitors': return <CompetitorView />;
       case 'reportNew': return <ReportNew />;
       case 'addressBook': return <AddressBook />;
+      case 'contractConv': return <ContractConversion />;
       case 'myTasks': return <MyTasks />;
       case 'teamCommon': return <TeamCommon />;
       case 'typeguide': return <TypeGuideView />;
