@@ -1134,7 +1134,7 @@ function OrderAnalysisCard({ accounts, businessPlans, orders }) {
 
 export default function Dashboard() {
   const accountCtx = useAccount();
-  const { visibleAccounts, activityLogs, openIssues, alarms, setEditingAccount, setCurrentTab, accounts, orders: ordersAll, businessPlans, forecasts, contracts, saveAccount, showToast, appSettings, teamMembers, csTargets, t } = accountCtx;
+  const { visibleAccounts, activityLogs, openIssues, alarms, setEditingAccount, setCurrentTab, accounts, orders: ordersAll, businessPlans, forecasts, contracts, saveAccount, showToast, appSettings, teamMembers, inactiveReps, csTargets, t } = accountCtx;
 
   // v3.18: 단일 집계 함수 (lib/aggregation.js) 사용
   const orders = useMemo(() => filterValidOrders(ordersAll), [ordersAll]);
@@ -1164,8 +1164,8 @@ export default function Dashboard() {
     return loadPriorYearCustomers();
   }, [appSettings]);
   const validReps = useMemo(
-    () => getSortedValidReps({ businessPlans, teamMembers }),
-    [businessPlans, teamMembers]
+    () => getSortedValidReps({ businessPlans, teamMembers, inactiveReps }),
+    [businessPlans, teamMembers, inactiveReps]
   );
   const [syncing, setSyncing] = useState(false);
 

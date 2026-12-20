@@ -71,7 +71,7 @@ export default function ReportNew() {
   const {
     accounts, activityLogs, orders: ordersAll, sales: salesAll,
     businessPlans, forecasts, contracts, teamTasks,
-    gapReasons, csTargets, appSettings, teamMembers, t,
+    gapReasons, csTargets, appSettings, teamMembers, inactiveReps, t,
   } = useAccount();
 
   const [reportMonth, setReportMonth] = useState(CURRENT_YM);
@@ -125,7 +125,7 @@ export default function ReportNew() {
   }, [businessPlans, monthOrders, year, mk]);
 
   /* ── 4. 담당자별 수주 현황 ── */
-  const validReps = useMemo(() => getValidSalesReps(businessPlans, teamMembers, year), [businessPlans, teamMembers, year]);
+  const validReps = useMemo(() => [...getValidSalesReps({ businessPlans, teamMembers, inactiveReps })], [businessPlans, teamMembers, inactiveReps]);
   const repData = useMemo(() => {
     return validReps.map(rep => {
       const plans = businessPlans.filter(p => p.year === year && p.sales_rep === rep && (p.type === 'customer' || !p.type));

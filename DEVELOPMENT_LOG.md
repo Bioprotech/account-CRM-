@@ -1,7 +1,19 @@
 # Account CRM 개발 이력
 
 > 이 문서는 Account CRM의 개발 과정을 자동으로 기록합니다.
-> 최종 업데이트: 2026-10-26
+> 최종 업데이트: 2026-12-20
+
+---
+
+## 2026-12-20 — v3.56 비활성 담당자 관리 · 담당변경 자동 로그
+
+> **상태**: 빌드 완료 (`index-B1Bccwyo.js`) — 배포 대기
+
+- `Settings.jsx`: 담당자 삭제 → 비활성화 (inactiveReps 이동). 로그인 화면 제거, 실적 집계 유지. 재활성화 UI 추가.
+- `AccountContext.jsx`: `inactiveReps` 상태 + Firestore 동기화 + `saveInactiveReps` 함수 추가.
+- `salesReps.js`: `getValidSalesReps` / `getSortedValidReps` 에 `inactiveReps` 파라미터 추가 (집계 포함).
+- `AccountModal.jsx`: 담당자 변경 저장 시 `issue_type: '담당변경'` ActivityLog 자동 생성.
+- `Dashboard.jsx`, `Report.jsx`, `OrderReport.jsx`, `ReportNew.jsx`: `inactiveReps` 전달 적용.
 
 ---
 

@@ -71,6 +71,15 @@ export default function AccountProvider({ children }) {
     return DEFAULT_TEAM_MEMBERS;
   });
 
+  /* ── Inactive Reps (비활성 담당자 — 로그인 불가, 집계 유지) ── */
+  const [inactiveReps, setInactiveReps] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('bioprotech_account_crm_inactive_reps'));
+      if (Array.isArray(saved)) return saved;
+    } catch {}
+    return [];
+  });
+
   /* ── App Settings (Firestore 구독) ── */
   const [appSettings, setAppSettings] = useState({});
 
@@ -82,6 +91,11 @@ export default function AccountProvider({ children }) {
       if (Array.isArray(data.teamMembers) && data.teamMembers.length > 0) {
         setTeamMembersState(data.teamMembers);
         localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(data.teamMembers));
+      }
+      // Firestore의 inactiveReps로 동기화
+      if (Array.isArray(data.inactiveReps)) {
+        setInactiveReps(data.inactiveReps);
+        localStorage.setItem('bioprotech_account_crm_inactive_reps', JSON.stringify(data.inactiveReps));
       }
       // Firestore의 priorYearCustomers로 localStorage 동기화
       if (Array.isArray(data.priorYearCustomers)) {
@@ -97,6 +111,13 @@ export default function AccountProvider({ children }) {
     localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(cleaned));
     // Firestore에도 저장
     try { await saveSetting('teamMembers', cleaned); } catch (e) { console.error('팀멤버 Firestore 저장 실패:', e); }
+  }, []);
+
+  const saveInactiveReps = useCallback(async (reps) => {
+    const cleaned = (reps || []).map(m => m.trim()).filter(Boolean);
+    setInactiveReps(cleaned);
+    localStorage.setItem('bioprotech_account_crm_inactive_reps', JSON.stringify(cleaned));
+    try { await saveSetting('inactiveReps', cleaned); } catch (e) { console.error('비활성 담당자 저장 실패:', e); }
   }, []);
 
   /* ── Accounts ── */
@@ -1153,6 +1174,7 @@ export default function AccountProvider({ children }) {
     toast, showToast,
     fbStatus,
     teamMembers, saveTeamMembers,
+    inactiveReps, saveInactiveReps,
     appSettings, saveAppSetting,
     restoreSnapshot,
   };

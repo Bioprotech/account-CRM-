@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAccount } from '../../context/AccountContext';
+import { today, genId } from '../../lib/utils';
 import { SCORE_CATEGORIES, GAP_CAUSES, OPPORTUNITY_TYPES, STRATEGIC_TIERS } from '../../lib/constants';
 import BasicInfo from './BasicInfo';
 
@@ -34,7 +35,7 @@ function fmtAmount(n) {
 }
 
 export default function AccountModal() {
-  const { editingAccount, setEditingAccount, saveAccount, removeAccount, isAdmin, currentUser,
+  const { editingAccount, setEditingAccount, saveAccount, removeAccount, saveLog, isAdmin, currentUser,
     getLogsForAccount, getOrdersForAccount, getSalesForAccount, getContractsForAccount, getForecastsForAccount, getPlansForAccount, t,
     editingAccountInitialTab } = useAccount();
   const [draft, setDraft] = useState(null);
@@ -59,6 +60,31 @@ export default function AccountModal() {
       alert('회사명을 입력해주세요.');
       return;
     }
+
+    // 담당자 변경 감지 → 자동 Activity Log 생성
+    const oldRep = editingAccount?.sales_rep;
+    const newRep = draft.sales_rep;
+    if (oldRep && newRep && oldRep !== newRep && draft.id) {
+      const now = new Date().toISOString();
+      saveLog({
+        id: genId('log'),
+        account_id: draft.id,
+        date: today(),
+        issue_type: '담당변경',
+        priority: 3,
+        sales_rep: newRep,
+        content: `[담당변경] ${oldRep} → ${newRep}`,
+        status: 'Closed',
+        next_actions: [],
+        created_at: today(),
+        created_at_iso: now,
+        created_by: currentUser,
+        updated_at: now,
+        updated_by: currentUser,
+        system_generated: true,
+      });
+    }
+
     saveAccount(draft);
     setEditingAccount(null);
   };

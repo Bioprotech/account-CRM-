@@ -26,7 +26,7 @@ function pct(a, b) {
 }
 
 export default function OrderReport() {
-  const { accounts: accountsAll, orders: ordersAll, businessPlans, forecasts, saveForecast, removeForecast, setEditingAccount, isAdmin, currentUser, appSettings, showToast, teamMembers, contracts, t, activityLogs, openAccountToTab } = useAccount();
+  const { accounts: accountsAll, orders: ordersAll, businessPlans, forecasts, saveForecast, removeForecast, setEditingAccount, isAdmin, currentUser, appSettings, showToast, teamMembers, inactiveReps, contracts, t, activityLogs, openAccountToTab } = useAccount();
 
   // v3.18: 단일 집계 함수 (lib/aggregation.js) 사용
   const orders = useMemo(() => filterValidOrders(ordersAll), [ordersAll]);
@@ -216,9 +216,9 @@ export default function OrderReport() {
 
   // ── 담당자 목록 (사업계획 + teamMembers, 중앙화된 규칙) ──
   const repList = useMemo(() => {
-    const sorted = getSortedValidReps({ businessPlans, teamMembers });
+    const sorted = getSortedValidReps({ businessPlans, teamMembers, inactiveReps });
     return sorted.filter(name => Object.values(customerData).some(d => d.salesRep === name));
-  }, [customerData, businessPlans, teamMembers]);
+  }, [customerData, businessPlans, teamMembers, inactiveReps]);
 
   // ── FCST 인라인 편집 ──
   const handleCellClick = useCallback((accountId, month) => {

@@ -683,7 +683,7 @@ function MonthlyBreakdownTable({ title, rows }) {
    REPORT COMPONENT
    ═══════════════════════════════════════════════════════════════════ */
 export default function Report() {
-  const { accounts: accountsAll, activityLogs: rawActivityLogs, orders: ordersAll, sales: salesAll, forecasts, businessPlans, contracts, openIssues: rawOpenIssues, alarms, teamMembers, setEditingAccount, appSettings, saveAppSetting, teamTasks, pipelineCustomers, saveTeamTask, removeTeamTask, teamActivities, teamProjects, showToast } = useAccount();
+  const { accounts: accountsAll, activityLogs: rawActivityLogs, orders: ordersAll, sales: salesAll, forecasts, businessPlans, contracts, openIssues: rawOpenIssues, alarms, teamMembers, inactiveReps, setEditingAccount, appSettings, saveAppSetting, teamTasks, pipelineCustomers, saveTeamTask, removeTeamTask, teamActivities, teamProjects, showToast } = useAccount();
 
   // v3.32: 거래종료(inactive) 고객 — 모든 보고서 집계/표시에서 자동 제외
   //   accounts 자체를 필터해 내부 모든 useMemo가 자동 반영 (■1~■9, GAP, 미래예측 등)
@@ -718,10 +718,10 @@ export default function Report() {
     return loadPriorYearCustomers();
   }, [appSettings]);
 
-  // 유효 담당자 정렬 목록 (사업계획 + teamMembers만)
+  // 유효 담당자 정렬 목록 (사업계획 + teamMembers + inactiveReps)
   const validReps = useMemo(
-    () => getSortedValidReps({ businessPlans, teamMembers }),
-    [businessPlans, teamMembers]
+    () => getSortedValidReps({ businessPlans, teamMembers, inactiveReps }),
+    [businessPlans, teamMembers, inactiveReps]
   );
   const validRepsSet = useMemo(() => new Set(validReps), [validReps]);
   const [tab, setTab] = useState('weekly');

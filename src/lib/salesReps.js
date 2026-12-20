@@ -13,14 +13,20 @@
  * 유효 담당자 Set 반환
  * @param {object} params
  * @param {Array} params.businessPlans - 올해 사업계획 전체
- * @param {Array<string>} params.teamMembers - 수동 추가 팀원 목록
+ * @param {Array<string>} params.teamMembers - 활성 팀원 목록
+ * @param {Array<string>} params.inactiveReps - 비활성 담당자 목록 (집계는 유지)
  * @returns {Set<string>} 유효 담당자 이름 집합
  */
-export function getValidSalesReps({ businessPlans = [], teamMembers = [] }) {
+export function getValidSalesReps({ businessPlans = [], teamMembers = [], inactiveReps = [] }) {
   const reps = new Set();
 
-  // 팀 멤버 (수동 추가)
+  // 활성 팀 멤버 (수동 추가)
   (teamMembers || []).forEach(m => {
+    if (m && typeof m === 'string') reps.add(m.trim());
+  });
+
+  // 비활성 담당자 — 로그인 불가이지만 집계에는 포함
+  (inactiveReps || []).forEach(m => {
     if (m && typeof m === 'string') reps.add(m.trim());
   });
 
@@ -54,11 +60,12 @@ export function isValidRep(name, validReps) {
 
 /**
  * 정렬된 유효 담당자 배열 반환 (리포트 표시용)
- * teamMembers 순서 우선, 추가 사업계획 담당자는 뒤에
+ * 활성 teamMembers 순서 우선, 비활성 담당자, 추가 사업계획 담당자 순
  */
-export function getSortedValidReps({ businessPlans = [], teamMembers = [] }) {
-  const validSet = getValidSalesReps({ businessPlans, teamMembers });
-  const tmList = (teamMembers || []).filter(r => validSet.has(r));
-  const extras = [...validSet].filter(r => !tmList.includes(r)).sort();
-  return [...tmList, ...extras];
+export function getSortedValidReps({ businessPlans = [], teamMembers = [], inactiveReps = [] }) {
+  const validSet = getValidSalesReps({ businessPlans, teamMembers, inactiveReps });
+  const activList = (teamMembers || []).filter(r => validSet.has(r));
+  const inactList = (inactiveReps || []).filter(r => validSet.has(r) && !activList.includes(r));
+  const extras = [...validSet].filter(r => !activList.includes(r) && !inactList.includes(r)).sort();
+  return [...activList, ...inactList, ...extras];
 }

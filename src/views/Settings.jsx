@@ -2881,7 +2881,7 @@ function FuzzyMatchAnalyzer({ accounts, orders, sales, businessPlans, applyFuzzy
 }
 
 export default function Settings() {
-  const { accounts, saveAccount, importOrders, importSales, importBusinessPlans, businessPlans, clearBusinessPlans, orders, sales, forecasts, saveForecast, removeForecast, showToast, isAdmin, teamMembers, saveTeamMembers, applyFuzzyMatches, mergeAccounts, appSettings, activityLogs, saveLog, importAuditLogs, saveImportAuditLog, removeImportAuditLog } = useAccount();
+  const { accounts, saveAccount, importOrders, importSales, importBusinessPlans, businessPlans, clearBusinessPlans, orders, sales, forecasts, saveForecast, removeForecast, showToast, isAdmin, teamMembers, saveTeamMembers, inactiveReps, saveInactiveReps, applyFuzzyMatches, mergeAccounts, appSettings, activityLogs, saveLog, importAuditLogs, saveImportAuditLog, removeImportAuditLog } = useAccount();
 
   /* ══════════════════════════════════════
      팀 멤버 관리
@@ -2902,12 +2902,19 @@ export default function Settings() {
     showToast(`담당자 '${name}' 추가 완료`, 'success');
   };
 
-  const handleRemoveMember = (idx) => {
+  const handleDeactivateMember = (idx) => {
     const name = teamMembers[idx];
-    const assignedCount = accounts.filter(a => a.sales_rep === name).length;
-    if (assignedCount > 0 && !confirm(`'${name}' 담당자에게 배정된 고객이 ${assignedCount}개 있습니다. 정말 삭제하시겠습니까?\n(고객 배정은 유지됩니다)`)) return;
+    if (!confirm(`'${name}' 담당자를 비활성화하시겠습니까?\n\n• 로그인 화면에서 제거됩니다\n• 과거 Activity 및 실적 집계는 그대로 유지됩니다\n• 언제든 재활성화할 수 있습니다`)) return;
     saveTeamMembers(teamMembers.filter((_, i) => i !== idx));
-    showToast(`담당자 '${name}' 삭제 완료`, 'success');
+    saveInactiveReps([...(inactiveReps || []), name]);
+    showToast(`담당자 '${name}' 비활성화 완료 (실적 데이터 유지)`, 'success');
+  };
+
+  const handleReactivateMember = (name) => {
+    if (teamMembers.includes(name)) return;
+    saveInactiveReps((inactiveReps || []).filter(r => r !== name));
+    saveTeamMembers([...teamMembers, name]);
+    showToast(`담당자 '${name}' 재활성화 완료`, 'success');
   };
 
   const handleEditMember = (idx) => {
@@ -4297,17 +4304,19 @@ export default function Settings() {
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="card-title">👥 담당자 관리</div>
         <p style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>
-          영업 담당자를 추가/수정/삭제합니다. 로그인 화면, 필터, 고객 배정 등에 반영됩니다.
+          영업 담당자를 추가/수정/비활성화합니다. <strong>비활성화</strong>는 로그인 화면에서 제거하되 과거 실적·Activity 집계는 그대로 유지합니다.
         </p>
 
+        {/* 활성 담당자 */}
         <div style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent)', marginBottom: 6 }}>✅ 활성 담당자</div>
           <table className="data-table" style={{ fontSize: 12 }}>
             <thead>
               <tr>
                 <th style={{ width: 40 }}>#</th>
                 <th>담당자명</th>
                 <th style={{ width: 80 }}>배정 고객</th>
-                <th style={{ width: 120 }}>관리</th>
+                <th style={{ width: 140 }}>관리</th>
               </tr>
             </thead>
             <tbody>
@@ -4342,7 +4351,7 @@ export default function Settings() {
                     ) : (
                       <div style={{ display: 'flex', gap: 4 }}>
                         <button className="btn btn-ghost btn-sm" onClick={() => handleEditMember(idx)}>수정</button>
-                        <button className="btn btn-danger btn-sm" onClick={() => handleRemoveMember(idx)}>삭제</button>
+                        <button className="btn btn-ghost btn-sm" style={{ color: 'var(--orange, #f59e0b)' }} onClick={() => handleDeactivateMember(idx)}>비활성화</button>
                       </div>
                     )}
                   </td>
@@ -4351,6 +4360,37 @@ export default function Settings() {
             </tbody>
           </table>
         </div>
+
+        {/* 비활성 담당자 */}
+        {(inactiveReps || []).length > 0 && (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', marginBottom: 6 }}>⏸ 비활성 담당자 (실적 집계 유지, 로그인 불가)</div>
+            <table className="data-table" style={{ fontSize: 12, opacity: 0.85 }}>
+              <thead>
+                <tr>
+                  <th>담당자명</th>
+                  <th style={{ width: 80 }}>기존 고객</th>
+                  <th style={{ width: 100 }}>관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(inactiveReps || []).map((name) => (
+                  <tr key={name}>
+                    <td><span style={{ color: 'var(--text3)' }}>⏸ {name}</span></td>
+                    <td style={{ textAlign: 'center' }}>
+                      <span className="score-badge" style={{ background: 'var(--bg3)', color: 'var(--text3)' }}>
+                        {accounts.filter(a => a.sales_rep === name).length}
+                      </span>
+                    </td>
+                    <td>
+                      <button className="btn btn-ghost btn-sm" style={{ color: 'var(--accent)' }} onClick={() => handleReactivateMember(name)}>재활성화</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <input
