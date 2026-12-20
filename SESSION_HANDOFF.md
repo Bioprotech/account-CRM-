@@ -3,16 +3,22 @@
 > **새 Claude Code 세션 시작 시 이 문서를 먼저 읽으세요.**
 > 빠른 컨텍스트 회복용. 작업 규칙은 `CLAUDE.md`, 상세 이력은 `DEVELOPMENT_LOG.md` 참조.
 
-**최종 갱신**: 2026-10-26 (v3.53 빌드 완료 — 배포 대기)
+**최종 갱신**: 2026-12-20 (v3.56 배포 완료)
 
 ---
 
 ## 🎯 현재 상태
 
-- **운영 버전(라이브)**: v3.52 (E1 입찰태그·현황판 · M6 TeamProjects · M2 원인분석 — 2026-10-25 배포)
-- **빌드 완료(미배포)**: v3.53 (`index-B7BL3CoQ.js`) — 사용자 배포 컨펌 대기
+- **운영 버전(라이브)**: v3.56 (비활성 담당자 관리 · 담당변경 자동 로그 — 2026-12-20 배포)
+- **이전 배포**: v3.55 ContractConversion · v3.54 AddressBook · v3.53 M5/M7/M8 (모두 포함 배포)
 - **GitHub**: https://github.com/Bioprotech/account-CRM-.git
 - **Firebase 프로젝트**: bioprotech-crm
+
+## 🆕 v3.56 변경 (2026-12-20 — 배포 완료)
+
+- **비활성 담당자**: Settings에서 담당자 삭제 → 비활성화(inactiveReps). 로그인 차단, 실적 집계 유지, 재활성화 가능.
+- **담당변경 자동 로그**: 고객카드에서 담당자 변경 저장 시 ActivityLog(`issue_type: '담당변경'`) 자동 생성.
+- **집계 보존**: Dashboard/Report/OrderReport/ReportNew 모두 `inactiveReps` 전달 — 비활성 담당자 실적 집계 유지.
 
 ---
 
